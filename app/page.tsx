@@ -20,7 +20,7 @@ export default function Home() {
             <Link className="button primary" href="/marketplace">
               Find a claim
             </Link>
-            <Link className="button" href="/create">
+            <Link className="button" href="/stake">
               Stake <span aria-hidden="true">→</span>
             </Link>
           </div>

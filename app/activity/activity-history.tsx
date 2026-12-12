@@ -14,6 +14,7 @@ type ActivityPage = {
   transactions: AddressTransaction[];
   nextPage: number | null;
 };
+const ROWS_PER_PAGE = 6;
 
 export function ActivityHistory() {
   const { wallet, name, open } = useWallet();
@@ -32,6 +33,7 @@ function WalletHistory({
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [addressCount, setAddressCount] = useState(0);
   const [page, setPage] = useState(1);
+  const [visiblePage, setVisiblePage] = useState(0);
   const [nextPage, setNextPage] = useState<number | null>(null);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -87,9 +89,8 @@ function WalletHistory({
           pages.push(...batch);
         }
         if (controller.signal.aborted) return;
-        setTransactions((previous) =>
-          mergeWalletActivity(page === 1 ? [] : previous, pages),
-        );
+        setTransactions(mergeWalletActivity([], pages));
+        setVisiblePage(0);
         setAddressCount(addresses.length);
         setNextPage(
           pages.some((result) => result.nextPage !== null) ? page + 1 : null,
@@ -113,7 +114,24 @@ function WalletHistory({
     setTransactions([]);
     setNextPage(null);
     setPage(1);
+    setVisiblePage(0);
+    setLoading(true);
     setRevision((value) => value + 1);
+  }
+
+  const visibleTransactions = transactions.slice(
+    visiblePage * ROWS_PER_PAGE,
+    (visiblePage + 1) * ROWS_PER_PAGE,
+  );
+  const hasMoreLoaded = (visiblePage + 1) * ROWS_PER_PAGE < transactions.length;
+  function next() {
+    if (hasMoreLoaded) setVisiblePage((value) => value + 1);
+    else if (nextPage) {
+      setLoading(true);
+      setTransactions([]);
+      setVisiblePage(0);
+      setPage(nextPage);
+    }
   }
 
   return (
@@ -142,7 +160,7 @@ function WalletHistory({
           <span>WALLET ADDRESS</span>
         </div>
         <div className="activity-body">
-          {transactions.map((transaction) => (
+          {visibleTransactions.map((transaction) => (
             <div className="activity-row" key={transaction.tx_hash}>
               <div>
                 <strong title={transaction.tx_hash}>
@@ -212,16 +230,16 @@ function WalletHistory({
       <div className="panel-footer">
         <span>
           {wallet
-            ? `${transactions.length} Kroniq transactions loaded across ${addressCount} wallet addresses`
+            ? `${visibleTransactions.length} transactions shown · ${addressCount} wallet addresses`
             : "Connect your wallet to view activity"}
         </span>
         <div className="activity-pagination">
-          <button onClick={refresh} disabled={!wallet || page === 1 || loading}>
+          <button onClick={refresh} disabled={!wallet || (page === 1 && visiblePage === 0) || loading}>
             First page
           </button>
           <button
-            onClick={() => nextPage && setPage(nextPage)}
-            disabled={!nextPage || loading}
+            onClick={next}
+            disabled={(!hasMoreLoaded && !nextPage) || loading || Boolean(error)}
           >
             Next page →
           </button>

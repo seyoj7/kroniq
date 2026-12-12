@@ -558,11 +558,7 @@ function ClaimsWorkspace({
               </h2>
               <p>Manage ownership, reservations, and maturity.</p>
             </div>
-            <Link href="/create" className="claim-create-link">
-              Stake ↗
-            </Link>
-          </div>
-          <div className="filter-tabs" aria-label="Claim status">
+            <div className="filter-tabs" aria-label="Claim status">
             {["All claims", "Active", "Redeemable"].map((filter) => (
               <button
                 key={filter}
@@ -573,6 +569,10 @@ function ClaimsWorkspace({
                 {filter}
               </button>
             ))}
+            </div>
+            <Link href="/stake" className="claim-create-link">
+              Stake ↗
+            </Link>
           </div>
           {loadError && (
             <div className="claim-load-error" role="alert">

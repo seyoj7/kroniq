@@ -1,19 +1,19 @@
-.create-page {
+.stake-page {
   padding-bottom: 18px;
 }
-.create-heading {
+.stake-heading {
   margin: 0 0 29px;
 }
-.create-heading h1 {
+.stake-heading h1 {
   font-size: 38px;
   letter-spacing: -1.8px;
   line-height: 1.15;
   margin: 0 0 13px;
 }
-.create-heading > p {
+.stake-heading > p {
   color: var(--secondary);
 }
-.create-grid {
+.stake-grid {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   gap: 58px;
@@ -184,7 +184,7 @@
   font-size: 12px;
 }
 @media (max-width: 850px) {
-  .create-grid {
+  .stake-grid {
     gap: 27px;
   }
   .lock-form {
@@ -195,10 +195,10 @@
   }
 }
 @media (max-width: 700px) {
-  .create-grid {
+  .stake-grid {
     grid-template-columns: 1fr;
   }
-  .create-heading h1 {
+  .stake-heading h1 {
     font-size: 32px;
   }
   .lock-summary {

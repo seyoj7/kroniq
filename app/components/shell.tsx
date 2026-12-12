@@ -20,7 +20,7 @@ const links = [
   ["/", "Overview"],
   ["/marketplace", "Marketplace"],
   ["/claims", "My claims"],
-  ["/create", "Stake"],
+  ["/stake", "Stake"],
   ["/activity", "Activity"],
 ];
 

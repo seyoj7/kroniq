@@ -102,13 +102,17 @@
   flex-direction: column;
 }
 .owned-claims .panel-heading {
-  padding: 24px 24px 18px;
+  padding: 20px 24px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .owned-claims .panel-heading p {
   font-size: 11px;
 }
 .owned-claims .filter-tabs {
-  padding: 8px 24px 17px;
+  padding: 0;
+  margin-left: auto;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .owned-claims .filter-tabs button {
@@ -181,8 +185,8 @@
   flex-direction: column;
 }
 .claim-row {
-  min-height: 56px;
-  padding-block: 8px;
+  min-height: 64px;
+  padding-block: 10px;
   border-bottom: 1px solid var(--border);
   font-size: 11px;
 }
@@ -478,10 +482,7 @@
     margin-top: 10px;
   }
   .owned-claims .panel-heading {
-    padding: 20px 16px 14px;
-  }
-  .owned-claims .filter-tabs {
-    padding-inline: 16px;
+    padding: 16px;
   }
   .claim-table-header,
   .claim-row {

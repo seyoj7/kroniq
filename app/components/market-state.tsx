@@ -78,8 +78,8 @@ export function MarketState({
             Connect wallet
           </button>
         ) : (
-          <Link className="button" href="/create">
-            Explore lock creation
+          <Link className="button" href="/stake">
+            Explore staking
           </Link>
         )}
       </div>

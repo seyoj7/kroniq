@@ -11,7 +11,7 @@ export default function Marketplace() {
             Buy a claim at a discount. Redeem its full principal at maturity.
           </p>
         </div>
-        <Link href="/create" className="button">
+        <Link href="/stake" className="button">
           Stake <span aria-hidden="true">→</span>
         </Link>
       </div>

@@ -4,7 +4,7 @@ import { useWallet } from "../components/shell";
 import { adaToLovelace, postTransaction, walletFunding } from "../lib/lock";
 import "./page.css";
 
-export default function Create() {
+export default function Stake() {
   const { name, wallet, open } = useWallet();
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState("");
@@ -131,15 +131,15 @@ export default function Create() {
     }
   }
   return (
-    <div className="create-page">
-      <div className="create-heading">
+    <div className="stake-page">
+      <div className="stake-heading">
         <h1>Stake ADA</h1>
         <p>
           Lock ADA until a date you choose. Keep the claim, or trade it before
           maturity.
         </p>
       </div>
-      <div className="create-grid">
+      <div className="stake-grid">
         <form className="lock-form" onSubmit={preview}>
           <div className="form-title">
             <h2>Your stake</h2>

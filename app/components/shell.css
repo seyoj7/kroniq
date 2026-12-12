@@ -82,7 +82,7 @@
   line-height: 1.5;
   transition: background 0.15s;
 }
-.button[href="/create"] {
+.button[href="/stake"] {
   min-width: 120px;
 }
 .button:hover {
