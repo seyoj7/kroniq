@@ -46,6 +46,7 @@ function ClaimsWorkspace({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
+  const listingDialog = useRef<HTMLDialogElement>(null);
   const [phase, setPhase] = useState("");
   const [transaction, setTransaction] = useState<{
     hash: string;
@@ -110,14 +111,12 @@ function ClaimsWorkspace({
         setLoaded(true);
         try {
           const responses = await Promise.all(
-            [...owners]
-              .filter(Boolean)
-              .map((owner) =>
-                fetch(`/api/rewards?owner=${owner}`, {
-                  signal: controller.signal,
-                  cache: "no-store",
-                }),
-              ),
+            [...owners].filter(Boolean).map((owner) =>
+              fetch(`/api/rewards?owner=${owner}`, {
+                signal: controller.signal,
+                cache: "no-store",
+              }),
+            ),
           );
           const results = await Promise.all(
             responses.map((response) => response.json()),
@@ -521,12 +520,12 @@ function ClaimsWorkspace({
       <div className="claim-balances">
         {[
           [
-            "ACTIVE PRINCIPAL",
+            "ACTIVE",
             total((c) => c.maturity > now && c.listingPrice === null),
             "ADA in your unlisted claims",
           ],
           [
-            "LISTED PRINCIPAL",
+            "LISTED",
             total((c) => c.maturity > now && c.listingPrice !== null),
             "ADA offered in your listings",
           ],
@@ -633,12 +632,6 @@ function ClaimsWorkspace({
                       <strong>
                         {formatAda(claim.principal)} <small>ADA</small>
                       </strong>
-                      <span>
-                        {claim.listingPrice !== null && claim.maturity > now
-                          ? formatAda(claim.principal)
-                          : "0"}{" "}
-                        reserved
-                      </span>
                       {claim.staking && (
                         <span>
                           {formatAda(claim.staking.accruedRewards)} ADA
@@ -771,7 +764,20 @@ function ClaimsWorkspace({
           <div className="eyebrow">ACCESS LIQUIDITY</div>
           <h2 id="list-claim-heading">List a claim</h2>
           <p>Sell all or part of an unlisted claim.</p>
-          <form onSubmit={listClaim}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!wallet) {
+                open();
+                return;
+              }
+              if (!preview || busy || pending) return;
+              setError("");
+              setPhase("");
+              if (transaction?.confirmed) setTransaction(null);
+              listingDialog.current?.showModal();
+            }}
+          >
             <label htmlFor="owned-claim">Owned claim</label>
             <select
               id="owned-claim"
@@ -832,75 +838,125 @@ function ClaimsWorkspace({
               />
               <span>ADA</span>
             </div>
-            {preview && (
-              <div className="listing-preview" aria-live="polite">
-                <strong>Listing preview</strong>
-                <div>
-                  <span>Claim offered for sale</span>
-                  <b>{formatAda(preview.amount)} ADA</b>
-                </div>
-                <div>
-                  <span>Asking price</span>
-                  <b>{formatAda(preview.price)} ADA</b>
-                </div>
-                {BigInt(preview.remaining) > 0n && (
-                  <div>
-                    <span>Claim you keep</span>
-                    <b>{formatAda(preview.remaining)} ADA</b>
-                  </div>
-                )}
-                <p>
-                  If bought, you receive {formatAda(preview.price)} ADA and the
-                  buyer can redeem {formatAda(preview.amount)} ADA at maturity.
-                  The buyer saves {formatAda(preview.buyerSavings)} ADA. Listing
-                  itself does not pay you. For a staked claim, the buyer also
-                  receives its share of rewards already earned and earned later.
-                </p>
-              </div>
-            )}
             {previewError && (
               <p className="listing-preview-error" role="alert">
                 {previewError}
               </p>
             )}
-            <p className="listing-help">
-              Price must be below the listed amount. Fees are separate. Partial
-              listings must leave both claims above the network minimum.
-            </p>
-            {error && (
-              <p role="alert" className="error">
-                {error}
-              </p>
-            )}
-            {phase && (
-              <p role="status" className="listing-status">
-                {phase}
-              </p>
-            )}
+            <button
+              type={wallet ? "submit" : "button"}
+              className="button primary listing-submit"
+              disabled={Boolean(wallet) && (!preview || busy || pending)}
+              onClick={!wallet ? open : undefined}
+            >
+              {wallet ? "Preview listing" : "Connect wallet to list"}
+            </button>
             {transaction?.action === "list" && (
-              <p className="listing-tx">Transaction: {transaction.hash}</p>
-            )}
-            {!wallet ? (
               <button
                 type="button"
-                className="button primary listing-submit"
-                onClick={open}
+                className="button listing-submit"
+                onClick={() => listingDialog.current?.showModal()}
               >
-                Connect wallet to list
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="button primary listing-submit"
-                disabled={!preview || busy || pending}
-              >
-                {busy
-                  ? "Waiting for transaction…"
-                  : pending
-                    ? "Awaiting confirmation"
-                    : "List claim ↗"}
+                View listing status
               </button>
             )}
+            <dialog
+              ref={listingDialog}
+              className="listing-dialog"
+              aria-labelledby="listing-dialog-title"
+              onCancel={(event) => {
+                if (busy) event.preventDefault();
+              }}
+            >
+              <div className="dialog-heading">
+                <h2 id="listing-dialog-title">Listing preview</h2>
+                <button
+                  type="button"
+                  className="close-button"
+                  aria-label="Close listing preview"
+                  disabled={busy}
+                  onClick={() => listingDialog.current?.close()}
+                >
+                  ×
+                </button>
+              </div>
+              {preview && (
+                <div className="listing-preview" aria-live="polite">
+                  <div>
+                    <span>Claim offered for sale</span>
+                    <b>{formatAda(preview.amount)} ADA</b>
+                  </div>
+                  <div>
+                    <span>Asking price</span>
+                    <b>{formatAda(preview.price)} ADA</b>
+                  </div>
+                  {BigInt(preview.remaining) > 0n && (
+                    <div>
+                      <span>Claim you keep</span>
+                      <b>{formatAda(preview.remaining)} ADA</b>
+                    </div>
+                  )}
+                  <p>
+                    If bought, you receive {formatAda(preview.price)} ADA and
+                    the buyer can redeem {formatAda(preview.amount)} ADA at
+                    maturity. The buyer saves {formatAda(preview.buyerSavings)}{" "}
+                    ADA. Listing itself does not pay you. For a staked claim,
+                    the buyer also receives its share of rewards already earned
+                    and earned later.
+                  </p>
+                </div>
+              )}
+              {previewError && (
+                <p className="listing-preview-error" role="alert">
+                  {previewError}
+                </p>
+              )}
+              <p className="listing-help">
+                Price must be below the listed amount. Fees are separate.
+                Partial listings must leave both claims above the network
+                minimum.
+              </p>
+              {error && (
+                <p role="alert" className="error">
+                  {error}
+                </p>
+              )}
+              {phase && (
+                <p role="status" className="listing-status">
+                  {phase}
+                </p>
+              )}
+              {transaction?.action === "list" && (
+                <p className="listing-tx">Transaction: {transaction.hash}</p>
+              )}
+              {!wallet ? (
+                <button
+                  type="button"
+                  className="button primary listing-submit"
+                  onClick={open}
+                >
+                  Connect wallet to list
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="button primary listing-submit"
+                  disabled={
+                    !preview ||
+                    busy ||
+                    pending ||
+                    transaction?.action === "list"
+                  }
+                  onClick={listClaim}
+                >
+                  {busy
+                    ? "Waiting for transaction…"
+                    : pending
+                      ? "Awaiting confirmation"
+                      : "List claim ↗"}
+                </button>
+              )}
+            </dialog>
             {wallet && loaded && !eligible.length && (
               <p className="listing-help">
                 No eligible claims loaded. Load more claims or create a new

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useWallet } from "../components/shell";
 import { adaToLovelace, postTransaction, walletFunding } from "../lib/lock";
 import "./page.css";
@@ -10,11 +10,16 @@ export default function Create() {
   const [date, setDate] = useState("");
   const [duration, setDuration] = useState(0);
   const [review, setReview] = useState(false);
+  const reviewDialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [submissionError, setSubmissionError] = useState("");
   const [busy, setBusy] = useState(false);
   const [txHash, setTxHash] = useState("");
   const [txStatus, setTxStatus] = useState<"submitted" | "confirmed" | "">("");
+  useEffect(() => {
+    if (review && !reviewDialog.current?.open) reviewDialog.current?.showModal();
+    if (!review && reviewDialog.current?.open) reviewDialog.current.close();
+  }, [review]);
   useEffect(() => {
     if (!txHash || txStatus !== "submitted") return;
     let active = true;
@@ -50,6 +55,10 @@ export default function Create() {
   }
   function preview(e: React.FormEvent) {
     e.preventDefault();
+    if (txHash) {
+      setReview(true);
+      return;
+    }
     setReview(false);
     setSubmissionError("");
     try {
@@ -196,9 +205,9 @@ export default function Create() {
           <button
             className="button primary full-width"
             type="submit"
-            disabled={busy || Boolean(txHash)}
+            disabled={busy}
           >
-            Preview stake
+            {txHash ? "View stake status" : "Preview stake"}
           </button>
           <p className="field-note centered">
             Your wallet will ask you to approve the stake before submission.
@@ -239,9 +248,29 @@ export default function Create() {
           </p>
         </aside>
       </div>
-      {review && (
-        <section className="lock-review" aria-live="polite">
-          <div className="eyebrow">STAKE PREVIEW</div>
+      <dialog
+        ref={reviewDialog}
+        className="lock-review"
+        aria-labelledby="stake-preview-title"
+        onClose={() => setReview(false)}
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+      >
+        {review && (
+          <>
+          <div className="review-heading">
+            <div className="eyebrow" id="stake-preview-title">STAKE PREVIEW</div>
+            <button
+              type="button"
+              className="close-button"
+              aria-label="Close stake preview"
+              disabled={busy}
+              onClick={() => reviewDialog.current?.close()}
+            >
+              ×
+            </button>
+          </div>
           <h2>
             {Number(amount).toLocaleString(undefined, {
               maximumFractionDigits: 6,
@@ -290,8 +319,9 @@ export default function Create() {
               {submissionError}
             </p>
           )}
-        </section>
-      )}
+          </>
+        )}
+      </dialog>
       <div className="form-notice">
         You retain ownership of the claim. There is no early withdrawal, and
         trading does not change maturity. Actual Preprod staking rewards follow

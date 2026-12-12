@@ -154,12 +154,23 @@
   font-size: 13px;
 }
 .lock-review {
-  max-width: 1120px;
+  width: min(600px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
   border: 1px solid #6b8a50;
   background: var(--surface);
+  color: var(--text);
   border-radius: 12px;
   padding: 25px;
-  margin-top: 27px;
+  margin: auto;
+}
+.lock-review::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+.review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 .lock-review h2 {
   font-size: 29px;

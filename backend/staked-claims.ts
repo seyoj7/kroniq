@@ -5,7 +5,12 @@ import {
   serializeRewardAddress,
 } from "@meshsdk/core";
 import type { Claim, ClaimReference } from "../types/api.ts";
-import { chain, type ChainOutput } from "./provider.ts";
+import {
+  addressOutputs,
+  addressPage,
+  chain,
+  type ChainOutput,
+} from "./provider.ts";
 import { ApiError } from "./errors.ts";
 import {
   BEACON_NAME,
@@ -18,17 +23,6 @@ import {
 } from "./staking.ts";
 
 export type Registered = { utxo: ChainOutput; state: RegistryState };
-
-async function scriptPage(hash: string, page: number): Promise<ChainOutput[]> {
-  try {
-    return await chain<ChainOutput[]>(
-      `/scripts/${hash}/utxos?count=100&page=${page}&order=asc`,
-    );
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return [];
-    throw error;
-  }
-}
 
 export function registered(
   utxo: ChainOutput,
@@ -70,7 +64,6 @@ export function registered(
   }
 }
 
-/** Check that the registry's stake hash is the actual Kroniq validator delegated on Preprod. */
 export async function verifiedRegistered(
   utxo: ChainOutput,
   registryAddress: string,
@@ -83,11 +76,18 @@ export async function verifiedRegistered(
     0,
   ) as string;
   try {
-    const delegations = await chain<{ pool_id: string }[]>(
-      `/accounts/${address}/delegations?count=1&order=desc`,
+    const account = await chain<{ pool_id: string | null }>(
+      `/accounts/${address}`,
     );
-    if (delegations.length !== 1) return null;
-    const poolHash = deserializePoolId(delegations[0].pool_id);
+    let poolId = account.pool_id;
+    if (!poolId) {
+      const delegations = await chain<{ pool_id: string }[]>(
+        `/accounts/${address}/delegations?count=1&order=desc`,
+      );
+      poolId = delegations[0]?.pool_id ?? null;
+    }
+    if (!poolId) return null;
+    const poolHash = deserializePoolId(poolId);
     const script = stakingScriptFor(item.state.lock, poolHash);
     return resolveScriptHash(script.code, "V3") === item.state.stakeScript
       ? item
@@ -192,24 +192,32 @@ function claimFromChain(
 
 export async function stakedClaimsPage(page: number, now = Date.now()) {
   const base = stakingBase();
-  const [claimOutputs, registryOutputs] = await Promise.all([
-    scriptPage(base.claimHash, page),
-    allRegistries(base.registryHash),
-  ]);
   const registries = await verifiedRegistries(
-    registryOutputs,
+    await allRegistries(base.registryAddress),
     base.registryAddress,
   );
-  const claims = claimOutputs
+  const outputs = await Promise.all(
+    registries.map(({ state }) =>
+      addressOutputs(
+        stakingIdentity(state.lock, state.stakeScript).claimAddress,
+      ),
+    ),
+  );
+  const claims = outputs
+    .flat()
     .map((utxo) => claimFromChain(utxo, registries, now))
     .filter((item): item is Claim => item !== null);
-  return { claims, rawCount: claimOutputs.length };
+  const start = (page - 1) * 100;
+  return {
+    claims: claims.slice(start, start + 100),
+    rawCount: Math.min(100, Math.max(0, claims.length - start)),
+  };
 }
 
-export async function allRegistries(hash: string) {
+export async function allRegistries(address: string) {
   const outputs: ChainOutput[] = [];
   for (let page = 1; page <= 20; page++) {
-    const batch = await scriptPage(hash, page);
+    const batch = await addressPage(address, page);
     outputs.push(...batch);
     if (batch.length < 100) return outputs;
   }
@@ -224,7 +232,7 @@ export async function currentRegistry(
   ref: ClaimReference,
 ): Promise<Registered> {
   const base = stakingBase();
-  const found = (await allRegistries(base.registryHash)).find(
+  const found = (await allRegistries(base.registryAddress)).find(
     (item) =>
       item.tx_hash === ref.txHash && item.output_index === ref.outputIndex,
   );
@@ -242,11 +250,24 @@ export async function currentRegistry(
 export async function currentStakedClaim(ref: ClaimReference) {
   const base = stakingBase();
   const registries = await verifiedRegistries(
-    await allRegistries(base.registryHash),
+    await allRegistries(base.registryAddress),
     base.registryAddress,
   );
-  for (let page = 1; page <= 20; page++) {
-    const outputs = await scriptPage(base.claimHash, page);
+  for (const registry of registries) {
+    if (
+      !registry.state.positions.some(
+        (position) =>
+          !position.redeemed &&
+          (position.transactionId ?? registry.utxo.tx_hash) === ref.txHash &&
+          position.outputIndex === ref.outputIndex,
+      )
+    )
+      continue;
+    const address = stakingIdentity(
+      registry.state.lock,
+      registry.state.stakeScript,
+    ).claimAddress;
+    const outputs = await addressOutputs(address);
     const utxo = outputs.find(
       (item) =>
         item.tx_hash === ref.txHash && item.output_index === ref.outputIndex,
@@ -265,7 +286,6 @@ export async function currentStakedClaim(ref: ClaimReference) {
         };
       break;
     }
-    if (outputs.length < 100) break;
   }
   throw new ApiError(
     409,

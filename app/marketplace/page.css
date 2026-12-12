@@ -58,7 +58,8 @@
   align-items: center;
 }
 .listing-row {
-  padding-block: 17px;
+  padding-block: 10px;
+  align-items: center;
   border-bottom: 1px solid var(--border);
   font-size: 13px;
 }

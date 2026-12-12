@@ -38,7 +38,7 @@ export function rewardEntitlement(
 export async function rewardsPage(owner: string) {
   const base = stakingBase();
   const registries = await verifiedRegistries(
-    await allRegistries(base.registryHash),
+    await allRegistries(base.registryAddress),
     base.registryAddress,
   );
   return {
