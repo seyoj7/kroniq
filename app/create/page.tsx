@@ -115,7 +115,7 @@ export default function Create() {
       setSubmissionError(
         failure instanceof Error
           ? failure.message
-          : "The lock could not be submitted.",
+          : "The stake could not be submitted.",
       );
     } finally {
       setBusy(false);
@@ -124,7 +124,7 @@ export default function Create() {
   return (
     <div className="create-page">
       <div className="create-heading">
-        <h1>Create a lock</h1>
+        <h1>Stake ADA</h1>
         <p>
           Lock ADA until a date you choose. Keep the claim, or trade it before
           maturity.
@@ -133,10 +133,10 @@ export default function Create() {
       <div className="create-grid">
         <form className="lock-form" onSubmit={preview}>
           <div className="form-title">
-            <h2>Your lock</h2>
+            <h2>Your stake</h2>
             <span className="small">Preprod testnet</span>
           </div>
-          <label htmlFor="principal">Amount to lock</label>
+          <label htmlFor="principal">Amount to stake</label>
           <div className="amount-field">
             <input
               id="principal"
@@ -188,13 +188,6 @@ export default function Create() {
             Shown in your local timezone. Principal stays locked until this
             date.
           </p>
-          <div className="form-notice">
-            You retain ownership of the claim. There is no early withdrawal, and
-            trading does not change maturity. Actual Preprod staking rewards
-            follow the claim and are paid after they reach the registry. Cardano
-            rewards are paid by epoch, roughly every five days, with an initial
-            delay of about 15–20 days. Rewards are not guaranteed.
-          </div>
           {error && (
             <p role="alert" className="error">
               {error}
@@ -205,11 +198,10 @@ export default function Create() {
             type="submit"
             disabled={busy || Boolean(txHash)}
           >
-            Preview lock
+            Preview stake
           </button>
           <p className="field-note centered">
-            Preview is free. Your wallet will ask you to approve the lock before
-            submission.
+            Your wallet will ask you to approve the stake before submission.
           </p>
         </form>
         <aside className="lock-summary">
@@ -249,7 +241,7 @@ export default function Create() {
       </div>
       {review && (
         <section className="lock-review" aria-live="polite">
-          <div className="eyebrow">LOCK PREVIEW</div>
+          <div className="eyebrow">STAKE PREVIEW</div>
           <h2>
             {Number(amount).toLocaleString(undefined, {
               maximumFractionDigits: 6,
@@ -266,8 +258,8 @@ export default function Create() {
           {txHash ? (
             <div className="form-notice" role="status">
               {txStatus === "confirmed"
-                ? "Lock confirmed on Preprod."
-                : "Lock submitted. Waiting for confirmation…"}
+                ? "Stake confirmed on Preprod."
+                : "Stake submitted. Waiting for confirmation…"}
               <br />
               Transaction: <code className="tx-hash">{txHash}</code>
             </div>
@@ -288,8 +280,8 @@ export default function Create() {
                 {busy
                   ? "Preparing transaction…"
                   : name
-                    ? "Lock ADA"
-                    : "Connect wallet to lock"}
+                    ? "Stake ADA"
+                    : "Connect wallet to stake"}
               </button>
             </>
           )}
@@ -300,9 +292,13 @@ export default function Create() {
           )}
         </section>
       )}
-      <p className="create-footnote">
-        Test ADA only. No funds move when you preview a lock.
-      </p>
+      <div className="form-notice">
+        You retain ownership of the claim. There is no early withdrawal, and
+        trading does not change maturity. Actual Preprod staking rewards follow
+        the claim and are paid after they reach the registry. Cardano rewards
+        are paid by epoch, roughly every five days, with an initial delay of
+        about 15–20 days.
+      </div>
     </div>
   );
 }

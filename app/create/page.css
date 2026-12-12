@@ -172,11 +172,6 @@
   overflow-wrap: anywhere;
   font-size: 12px;
 }
-.create-footnote {
-  margin: 22px 0;
-  color: var(--muted);
-  font-size: 13px;
-}
 @media (max-width: 850px) {
   .create-grid {
     gap: 27px;

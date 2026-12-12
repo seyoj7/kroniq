@@ -518,12 +518,6 @@ function ClaimsWorkspace({
           {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
-      <p className="claim-staking-notice">
-        Staked claims earn actual Preprod pool rewards when the pool produces
-        them. Rewards follow the claim through sales and can arrive after
-        maturity. Older principal-only claims remain redeemable without staking
-        rewards.
-      </p>
       <div className="claim-balances">
         {[
           [
@@ -566,7 +560,7 @@ function ClaimsWorkspace({
               <p>Manage ownership, reservations, and maturity.</p>
             </div>
             <Link href="/create" className="claim-create-link">
-              Create a lock ↗
+              Stake ↗
             </Link>
           </div>
           <div className="filter-tabs" aria-label="Claim status">
@@ -744,7 +738,7 @@ function ClaimsWorkspace({
                   </h3>
                   <p>
                     {!loading && !loadError
-                      ? "Create a lock, choose another filter, or load the next chain page."
+                      ? "Stake ADA, choose another filter, or load the next chain page."
                       : "Your claims are read from Cardano Preprod."}
                   </p>
                 </div>
@@ -982,6 +976,12 @@ function ClaimsWorkspace({
           </div>
         </section>
       )}
+      <p className="claim-staking-notice">
+        Staked claims earn actual Preprod pool rewards when the pool produces
+        them. Rewards follow the claim through sales and can arrive after
+        maturity. Older principal-only claims remain redeemable without staking
+        rewards.
+      </p>
     </div>
   );
 }

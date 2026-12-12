@@ -21,7 +21,7 @@ export default function Home() {
               Find a claim
             </Link>
             <Link className="button" href="/create">
-              Create a lock
+              Stake <span aria-hidden="true">→</span>
             </Link>
           </div>
           <div className="hero-note">
@@ -112,9 +112,8 @@ export default function Home() {
           <strong>60% of the claim → 60% of its rewards</strong>
           <strong>40% of the claim → 40% of its rewards</strong>
           <small>
-            Final rewards may arrive after maturity because Cardano distributes
-            them in later epochs. Older principal-only locks do not earn staking
-            rewards.
+            Final rewards may arrive after maturity. Cardano distributes them in
+            later epochs.
           </small>
         </div>
       </section>

@@ -12,7 +12,7 @@ export default function Marketplace() {
           </p>
         </div>
         <Link href="/create" className="button">
-          Create a lock
+          Stake <span aria-hidden="true">→</span>
         </Link>
       </div>
       <MarketListings />
