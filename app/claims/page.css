@@ -1,0 +1,420 @@
+.claims-page {
+  padding-bottom: 16px;
+}
+.claims-page .page-heading {
+  margin-top: 0;
+  align-items: center;
+}
+.claims-page .page-heading h1 {
+  margin-top: 0;
+}
+.claim-balances {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.claim-balances article {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.claim-balances .eyebrow {
+  font-size: 10px;
+}
+.claim-balances h2 {
+  margin: 12px 0 6px;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.claim-balances small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+.claim-balances p,
+.claim-balance-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.claim-balance-note {
+  margin: 12px 0 24px;
+}
+.claims-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 22px;
+  align-items: stretch;
+}
+.owned-claims {
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+.owned-claims .panel-heading {
+  padding: 24px 24px 18px;
+}
+.owned-claims .panel-heading p {
+  font-size: 11px;
+}
+.owned-claims .filter-tabs {
+  padding: 8px 24px 17px;
+  gap: 6px;
+}
+.owned-claims .filter-tabs button {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.owned-claims .filter-tabs button.selected {
+  border-color: transparent;
+}
+.owned-claims .empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.owned-claims .panel-footer {
+  margin-top: auto;
+  align-items: center;
+  padding: 19px 20px;
+  font-size: 10px;
+}
+.claim-count {
+  display: inline-block;
+  padding: 3px 7px;
+  margin-left: 5px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  vertical-align: middle;
+}
+.claim-create-link {
+  font-size: 11px;
+  color: var(--accent);
+  white-space: nowrap;
+  font-weight: 600;
+}
+.claim-table-scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: auto;
+}
+.claim-table-header,
+.claim-row {
+  min-width: 720px;
+  display: grid;
+  grid-template-columns: 17% 18% minmax(0, 1fr) 28%;
+  align-items: center;
+  column-gap: 8px;
+  padding-inline: 20px;
+}
+.claim-table-header {
+  min-height: 45px;
+  background: var(--field);
+  border-block: 1px solid var(--border);
+  color: var(--secondary);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.claim-table-header span:last-child {
+  text-align: right;
+}
+.claim-table-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.claim-row {
+  min-height: 68px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+.claim-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+.claim-cell strong {
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.claim-cell small {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--secondary);
+}
+.claim-cell > span:not(.claim-badge) {
+  color: var(--secondary);
+  font-size: 10px;
+}
+.claim-status-cell {
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.claim-badge {
+  font-size: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 20px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.claim-redeem,
+.claim-list-action {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 11px;
+  background: var(--accent);
+  color: #101511;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.claim-list-action {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent-soft);
+}
+.claim-cancel {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 9px;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.claim-pagination {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.claim-pagination button {
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  padding: 0;
+  font-size: 10px;
+}
+.claim-action-message {
+  margin: 0 20px 12px;
+  font-size: 11px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.claim-action-message.error {
+  color: #ff9f9f;
+}
+.claim-load-error {
+  margin: 0 22px 18px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.claim-load-error .button {
+  margin-top: 12px;
+  display: block;
+}
+.listing-panel {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.listing-panel > .eyebrow {
+  font-size: 10px;
+}
+.listing-panel h2 {
+  margin-top: 10px;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.listing-panel > p {
+  margin: 7px 0 26px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.listing-panel label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+.listing-panel select,
+.listing-panel input {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+.listing-panel input:focus,
+.listing-panel select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.available-principal {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 18px 0;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+.available-principal strong {
+  color: var(--secondary);
+  font-weight: 500;
+}
+.listing-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.listing-label button {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 11px;
+}
+.listing-amount {
+  position: relative;
+  margin-bottom: 20px;
+}
+.listing-amount input {
+  padding-right: 47px;
+}
+.listing-amount > span {
+  position: absolute;
+  right: 13px;
+  top: 14px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.listing-preview {
+  margin: 2px 0 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--field);
+  font-size: 11px;
+}
+.listing-preview > strong {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-size: 11px;
+}
+.listing-preview > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+  color: var(--muted);
+}
+.listing-preview b {
+  color: var(--text);
+  white-space: nowrap;
+}
+.listing-preview p {
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid var(--border);
+  color: var(--secondary);
+  line-height: 1.5;
+}
+.listing-preview-error {
+  margin: 0 0 12px;
+  color: #ff9f9f;
+  font-size: 11px;
+}
+.listing-help {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 12px 0 18px;
+}
+.listing-submit {
+  width: 100%;
+  font-size: 12px;
+}
+.listing-status {
+  font-size: 12px;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.listing-tx {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  margin-bottom: 15px;
+}
+.claims-page button:disabled,
+.claims-page input:disabled,
+.claims-page select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 1000px) {
+  .claims-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 16px;
+  }
+  .claim-balances article,
+  .listing-panel {
+    padding: 19px;
+  }
+}
+@media (max-width: 780px) {
+  .claims-layout {
+    grid-template-columns: 1fr;
+  }
+  .listing-panel {
+    grid-row: 1;
+  }
+  .claim-balances {
+    gap: 10px;
+  }
+  .claim-balances article {
+    padding: 15px;
+  }
+  .claim-balances h2 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .claim-balances {
+    grid-template-columns: 1fr;
+  }
+  .claim-balances h2 {
+    margin-top: 10px;
+  }
+  .owned-claims .panel-heading {
+    padding: 20px 16px 14px;
+  }
+  .owned-claims .filter-tabs {
+    padding-inline: 16px;
+  }
+  .claim-table-header,
+  .claim-row {
+    padding-inline: 16px;
+  }
+}

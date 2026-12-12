@@ -1,0 +1,127 @@
+.content:has(.activity-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 79px);
+}
+.activity-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+.activity-page .page-heading {
+  margin-top: 0;
+}
+.activity-page .page-heading h1 {
+  margin-top: 0;
+}
+.activity-history {
+  flex: 1;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+}
+.activity-history .panel-heading .button {
+  font-size: 12px;
+}
+.activity-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-x: auto;
+}
+.activity-columns,
+.activity-row {
+  min-width: 740px;
+  display: grid;
+  grid-template-columns: 1.55fr 1.15fr 0.7fr 1.25fr;
+  column-gap: 15px;
+  align-items: center;
+  padding-inline: 22px;
+}
+.activity-columns {
+  padding-block: 14px;
+  background: var(--field);
+  border-block: 1px solid var(--border);
+  color: var(--secondary);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.activity-body {
+  flex: 1;
+  min-height: 270px;
+}
+.activity-body:has(.empty-state) {
+  display: flex;
+}
+.activity-body .empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.activity-row {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.activity-row > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.activity-row strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.activity-row small {
+  color: var(--muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.activity-row > div:first-child small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.activity-history .panel-footer {
+  margin-top: auto;
+  align-items: center;
+}
+.activity-pagination {
+  display: flex;
+  gap: 15px;
+}
+.activity-pagination button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 11px;
+}
+.activity-history button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.activity-error {
+  padding: 20px 22px;
+  color: #ff9f9f;
+  font-size: 12px;
+}
+.activity-error .button {
+  margin-left: 10px;
+}
+@media (max-width: 650px) {
+  .activity-columns,
+  .activity-row {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .content:has(.activity-page) {
+    min-height: calc(100vh - 138px);
+  }
+}

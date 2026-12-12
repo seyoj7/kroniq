@@ -1,0 +1,364 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: clamp(29px, 5.4vw, 79px);
+  padding: 34px 0 50px;
+}
+.hero h1 {
+  font-size: clamp(38px, 4.32vw, 61px);
+  line-height: 1.09;
+  letter-spacing: -3.5px;
+  margin: 22px 0;
+  font-weight: 700;
+}
+.hero h1 span {
+  color: var(--accent);
+}
+.hero-copy > p {
+  max-width: 480px;
+  line-height: 1.85;
+  color: var(--secondary);
+}
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 27px 0;
+}
+.hero-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.claim-diagram {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 23px;
+  border-radius: 18px;
+}
+.diagram-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 1.1px;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 25px;
+}
+.diagram-label {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 10px;
+}
+.diagram-ticket {
+  border: 1px solid var(--border);
+  background: var(--raised);
+  border-radius: 10px;
+}
+.ticket-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 16px;
+}
+.lock-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ticket-heading small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.ticket-heading strong {
+  font-size: 17px;
+}
+.ticket-tag {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--accent);
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-left: auto;
+}
+.ticket-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-top: 1px dashed #44494f;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ticket-detail strong {
+  font-weight: 500;
+  color: var(--secondary);
+}
+.diagram-branches {
+  height: 38px;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+.diagram-branches:before {
+  content: "";
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+}
+.diagram-branches span {
+  position: absolute;
+  top: 18px;
+  width: 25%;
+  height: 20px;
+  border-top: 1px solid var(--border);
+}
+.diagram-branches span:first-child {
+  right: 50%;
+  border-left: 1px solid var(--border);
+  border-top-left-radius: 8px;
+}
+.diagram-branches span:last-child {
+  left: 50%;
+  border-right: 1px solid var(--border);
+  border-top-right-radius: 8px;
+}
+.diagram-owners {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.diagram-owner {
+  background: var(--accent-soft);
+  border: 1px solid #6b8a50;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px 15px;
+}
+.owner-marker {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 50%;
+  font-size: 12px;
+}
+.diagram-owner small {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--secondary);
+}
+.diagram-owner strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.claim-diagram figcaption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-top: 21px;
+}
+.endpoint {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  flex: none;
+}
+.claim-diagram figcaption strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.claim-diagram figcaption div > span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+.principles {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 0;
+  border-block: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+.process {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: clamp(36px, 7.2vw, 99px);
+  padding: 63px 0;
+}
+.process h2 {
+  font-size: 36px;
+  line-height: 1.18;
+  letter-spacing: -1.5px;
+  margin: 18px 0;
+}
+.process-intro p {
+  max-width: 310px;
+  color: var(--secondary);
+}
+.process-intro .text-link {
+  display: inline-block;
+  margin-top: 23px;
+}
+.process-list article {
+  display: flex;
+  gap: 23px;
+  border-bottom: 1px solid var(--border);
+  padding: 23px 0;
+}
+.process-list article:first-child {
+  padding-top: 0;
+}
+.process-list article:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.process-list h3 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  margin-bottom: 10px;
+}
+.process-list p {
+  font-size: 15px;
+  color: var(--secondary);
+  line-height: 1.85;
+  max-width: 510px;
+}
+.process-tag {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--accent);
+  padding-top: 6px;
+  margin-left: auto;
+}
+.start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 23px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  padding: 29px 31px;
+}
+.start h2 {
+  font-size: 25px;
+  letter-spacing: -0.8px;
+  margin: 12px 0 10px;
+}
+.start p {
+  font-size: 15px;
+  color: var(--secondary);
+}
+.start .button {
+  flex: none;
+}
+.testnet-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 18px 0 27px;
+}
+@media (max-width: 1050px) {
+  .hero {
+    gap: 27px;
+  }
+  .hero h1 {
+    font-size: 43px;
+    letter-spacing: -2.5px;
+  }
+  .claim-diagram {
+    padding: 18px;
+  }
+  .ticket-tag {
+    display: none;
+  }
+  .diagram-label {
+    display: none;
+  }
+  .ticket-detail {
+    flex-wrap: wrap;
+  }
+  .process {
+    gap: 36px;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 16px 0 32px;
+    gap: 34px;
+  }
+  .hero h1 {
+    font-size: clamp(35px, 6.75vw, 52px);
+  }
+  .claim-diagram {
+    width: 100%;
+    max-width: 540px;
+    justify-self: center;
+  }
+  .principles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    font-size: 13px;
+  }
+  .process {
+    grid-template-columns: 1fr;
+    padding: 41px 0;
+    gap: 32px;
+  }
+  .process h2 {
+    font-size: 31px;
+  }
+  .process-intro p {
+    max-width: 450px;
+  }
+  .start {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 23px;
+  }
+  .start h2 {
+    font-size: 23px;
+  }
+  .diagram-owner {
+    padding: 14px 12px;
+  }
+  .diagram-owner small {
+    font-size: 9px;
+  }
+  .diagram-owner strong {
+    font-size: 13px;
+  }
+  .eyebrow {
+    font-size: 11px;
+  }
+  .process-tag {
+    font-size: 10px;
+  }
+}

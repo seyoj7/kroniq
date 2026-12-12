@@ -1,0 +1,134 @@
+.content:has(.marketplace-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 79px);
+}
+.marketplace-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+}
+.marketplace-page .page-heading {
+  margin-top: 0;
+  align-items: center;
+}
+.marketplace-page .page-heading h1 {
+  margin-top: 0;
+}
+.live-listings {
+  flex: 1;
+  min-height: 430px;
+  display: flex;
+  flex-direction: column;
+}
+.live-listings .panel-heading {
+  padding: 22px;
+}
+.live-listings .panel-heading .button {
+  font-size: 12px;
+}
+.listings-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-x: auto;
+}
+.live-listings .market-columns,
+.listing-row {
+  min-width: 850px;
+  display: grid;
+  grid-template-columns: 1.1fr 1.1fr 1.1fr 1.25fr 1.2fr;
+  column-gap: 15px;
+  padding-inline: 22px;
+}
+.listings-body {
+  flex: 1;
+  min-height: 260px;
+}
+.listings-body:has(.empty-state) {
+  display: flex;
+}
+.listings-body .empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.listing-row {
+  padding-block: 17px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.listing-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+.listing-row strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.listing-row small {
+  color: var(--muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.listing-row .listing-discount {
+  color: var(--accent);
+}
+.listing-action {
+  justify-content: center;
+}
+.listing-action .button {
+  width: 100%;
+  max-width: 170px;
+  padding: 9px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.purchase-message {
+  margin: 0 22px 14px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.purchase-message a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.purchase-error {
+  color: #ff9f9f;
+}
+.live-listings .panel-footer {
+  margin-top: auto;
+  align-items: center;
+}
+.listing-pagination {
+  display: flex;
+  gap: 15px;
+}
+.listing-pagination button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--secondary);
+  font-size: 11px;
+}
+@media (max-width: 650px) {
+  .live-listings .panel-heading {
+    padding: 18px;
+  }
+  .live-listings .market-columns,
+  .listing-row {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .content:has(.marketplace-page) {
+    min-height: calc(100vh - 138px);
+  }
+}

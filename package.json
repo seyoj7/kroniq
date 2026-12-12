@@ -1,0 +1,27 @@
+{
+  "name": "kroniq",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test:backend": "node --conditions=react-server --test tests/claims.test.mts tests/wallet.test.mts tests/activity.test.mts tests/config.test.mts tests/data.test.mts tests/transactions.test.mts tests/receipts.test.mts tests/api.test.mts tests/transaction-builder.test.mts",
+    "contract:check": "aiken check -D contract",
+    "contract:build": "node contract/scripts/export.mjs"
+  },
+  "dependencies": {
+    "@meshsdk/core": "^2.0.1",
+    "dotenv": "^18.0.10",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}
