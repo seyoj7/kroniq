@@ -58,9 +58,11 @@ export function MarketState({
         </div>
       )}
       <div className="empty-state">
-        <div className="empty-icon" aria-hidden="true">
-          {kind === "activity" ? "≡" : "◇"}
-        </div>
+        {kind === "activity" && (
+          <div className="empty-icon" aria-hidden="true">
+            ≡
+          </div>
+        )}
         <h3>
           {kind !== "marketplace" && !name
             ? "Your wallet is the starting point."

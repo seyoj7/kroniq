@@ -589,9 +589,6 @@ function ClaimsWorkspace({
               })}
               {!wallet && (
                 <div className="empty-state">
-                  <div className="empty-icon" aria-hidden="true">
-                    ◇
-                  </div>
                   <h3>Your claims start here</h3>
                   <p>
                     Connect your Preprod wallet to view and list your claims.
