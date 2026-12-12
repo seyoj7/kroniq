@@ -19,6 +19,7 @@
   margin-top: 0;
 }
 .activity-history {
+  --activity-row-height: 64px;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -71,7 +72,7 @@
   align-items: center;
 }
 .activity-row {
-  min-height: 64px;
+  height: var(--activity-row-height);
   padding-block: 10px;
   border-bottom: 1px solid var(--border);
   font-size: 12px;

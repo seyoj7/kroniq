@@ -217,6 +217,13 @@
 .wallet-option:hover {
   border-color: var(--accent);
 }
+.wallet-connected span {
+  display: block;
+  margin-top: 8px;
+  color: var(--secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 .wallet-empty {
   margin-top: 22px;
   padding-top: 18px;

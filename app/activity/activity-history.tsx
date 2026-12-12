@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BrowserWallet } from "@meshsdk/core";
 import { useWallet } from "../components/shell";
 import {
@@ -14,7 +14,6 @@ type ActivityPage = {
   transactions: AddressTransaction[];
   nextPage: number | null;
 };
-const ROWS_PER_PAGE = 6;
 
 export function ActivityHistory() {
   const { wallet, name, open } = useWallet();
@@ -34,10 +33,31 @@ function WalletHistory({
   const [addressCount, setAddressCount] = useState(0);
   const [page, setPage] = useState(1);
   const [visiblePage, setVisiblePage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(1);
+  const activityBody = useRef<HTMLDivElement>(null);
   const [nextPage, setNextPage] = useState<number | null>(null);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const body = activityBody.current;
+    if (!body) return;
+    let previousCount = 0;
+    const observer = new ResizeObserver(() => {
+      const rowHeight = parseFloat(
+        getComputedStyle(body).getPropertyValue("--activity-row-height"),
+      );
+      const count = Math.max(1, Math.floor(body.clientHeight / rowHeight));
+      if (count !== previousCount) {
+        previousCount = count;
+        setRowsPerPage(count);
+        setVisiblePage(0);
+      }
+    });
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!wallet) return;
@@ -120,10 +140,10 @@ function WalletHistory({
   }
 
   const visibleTransactions = transactions.slice(
-    visiblePage * ROWS_PER_PAGE,
-    (visiblePage + 1) * ROWS_PER_PAGE,
+    visiblePage * rowsPerPage,
+    (visiblePage + 1) * rowsPerPage,
   );
-  const hasMoreLoaded = (visiblePage + 1) * ROWS_PER_PAGE < transactions.length;
+  const hasMoreLoaded = (visiblePage + 1) * rowsPerPage < transactions.length;
   function next() {
     if (hasMoreLoaded) setVisiblePage((value) => value + 1);
     else if (nextPage) {
@@ -155,11 +175,11 @@ function WalletHistory({
       <div className="activity-scroll">
         <div className="activity-columns">
           <span>TRANSACTION</span>
-          <span>CONFIRMED</span>
+          <span>CONFIRMED (LOCAL TIME)</span>
           <span>BLOCK</span>
           <span>WALLET ADDRESS</span>
         </div>
-        <div className="activity-body">
+        <div className="activity-body" ref={activityBody}>
           {visibleTransactions.map((transaction) => (
             <div className="activity-row" key={transaction.tx_hash}>
               <div>
@@ -180,7 +200,7 @@ function WalletHistory({
               </div>
               <div>
                 <strong title={transaction.addresses.join("\n")}>
-                  {transaction.addresses[0]?.slice(0, 16)}…
+                  {transaction.addresses[0]?.slice(0, 16)}…{transaction.addresses[0]?.slice(-4)}
                 </strong>
                 <small>
                   {transaction.addresses.length > 1

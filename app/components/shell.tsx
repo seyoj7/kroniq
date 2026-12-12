@@ -29,6 +29,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [wallets, setWallets] = useState<[string, WalletProvider][]>([]);
   const [name, setName] = useState("");
+  const [connectedAddress, setConnectedAddress] = useState("");
   const [activeWallet, setActiveWallet] = useState<BrowserWallet | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -57,6 +58,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         throw new Error(
           "Switch your wallet to the Preprod testnet, then try again.",
         );
+      setConnectedAddress(await api.getChangeAddress());
       setName(wallet.name);
       setActiveWallet(api);
       dialog.current?.close();
@@ -154,7 +156,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </p>
         {name ? (
           <>
-            <div className="wallet-option">{name} connected</div>
+            <div className="wallet-option wallet-connected">
+              <strong>{name} connected</strong>
+              <span title={connectedAddress}>
+                {connectedAddress.length > 20
+                  ? `${connectedAddress.slice(0, 15)}…${connectedAddress.slice(-5)}`
+                  : connectedAddress}
+              </span>
+            </div>
             <p className="small">
               Your wallet reports a testnet connection. Select Preprod in the
               wallet before signing a lock transaction.
@@ -163,6 +172,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               className="button"
               onClick={() => {
                 setName("");
+                setConnectedAddress("");
                 setActiveWallet(null);
                 dialog.current?.close();
               }}
