@@ -76,7 +76,7 @@ export function walletAddress(value: unknown): {
 }
 
 type Constr = { constructor: number | bigint; fields: unknown[] };
-function constructor(value: unknown, index: number, length: number): unknown[] {
+export function constructor(value: unknown, index: number, length: number): unknown[] {
   requireValue(
     value !== null && typeof value === "object",
     "Invalid datum constructor.",
@@ -90,7 +90,7 @@ function constructor(value: unknown, index: number, length: number): unknown[] {
   );
   return data.fields;
 }
-function datumInt(value: unknown): bigint {
+export function datumInt(value: unknown): bigint {
   requireValue(value !== null && typeof value === "object", "Invalid datum integer.");
   value = (value as { int?: unknown }).int;
   requireValue(
@@ -172,7 +172,7 @@ export function parseBuild(value: unknown): BuildRequest {
   );
   const body = value as Record<string, unknown>;
   requireValue(
-    ["lock", "list", "buy", "cancel", "redeem"].includes(String(body.action)),
+    ["lock", "stake", "list", "buy", "cancel", "redeem", "collect", "claim-rewards"].includes(String(body.action)),
     "Unknown transaction action.",
   );
   let address: string;
@@ -199,13 +199,20 @@ export function parseBuild(value: unknown): BuildRequest {
     changeAddress: address,
     walletInputs: inputs,
   };
-  if (action === "lock") {
+  if (action === "lock" || action === "stake") {
     result.principal = lovelace(body.principal);
     requireValue(
       Number.isSafeInteger(body.maturity) && Number(body.maturity) > 0,
       "Maturity must be a POSIX timestamp in milliseconds.",
     );
     result.maturity = Number(body.maturity);
+  } else if (action === "collect" || action === "claim-rewards") {
+    result.registry = reference(body.registry);
+    if (action === "claim-rewards") {
+      requireValue(Number.isSafeInteger(body.positionIndex) && Number(body.positionIndex) >= 0 && Number(body.positionIndex) < 100,
+        "Choose a valid reward position.");
+      result.positionIndex = Number(body.positionIndex);
+    }
   } else result.claim = reference(body.claim);
   if (action === "list") {
     result.amount = lovelace(body.amount);

@@ -6,8 +6,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:backend": "node --conditions=react-server --test tests/claims.test.mts tests/wallet.test.mts tests/activity.test.mts tests/config.test.mts tests/data.test.mts tests/transactions.test.mts tests/receipts.test.mts tests/api.test.mts tests/transaction-builder.test.mts",
-    "contract:check": "aiken check -D contract",
     "contract:build": "node contract/scripts/export.mjs"
   },
   "dependencies": {

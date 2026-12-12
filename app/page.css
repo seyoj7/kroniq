@@ -203,6 +203,59 @@
   color: var(--muted);
   font-size: 14px;
 }
+.staking-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 32px;
+  align-items: center;
+  margin: 34px 0 0;
+  padding: 26px 30px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.staking-preview-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.staking-preview-badge {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 9px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.staking-preview h2 {
+  margin: 15px 0 10px;
+  font-size: clamp(24px, 2.5vw, 32px);
+  letter-spacing: -1px;
+}
+.staking-preview p,
+.staking-preview-example small {
+  color: var(--secondary);
+  line-height: 1.7;
+}
+.staking-preview-example {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  border-left: 1px solid var(--border);
+  padding-left: 27px;
+}
+.staking-preview-example > span {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.staking-preview-example strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.staking-preview-example small {
+  font-size: 12px;
+}
 .process {
   display: grid;
   grid-template-columns: 0.7fr 1.3fr;
@@ -308,6 +361,15 @@
   }
 }
 @media (max-width: 760px) {
+  .staking-preview {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+  .staking-preview-example {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding: 20px 0 0;
+  }
   .hero {
     grid-template-columns: 1fr;
     padding: 16px 0 32px;

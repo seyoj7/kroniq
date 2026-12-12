@@ -8,6 +8,52 @@
 .claims-page .page-heading h1 {
   margin-top: 0;
 }
+.claim-staking-notice {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.reward-positions {
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.reward-position-list {
+  padding: 0 24px 24px;
+  display: grid;
+  gap: 12px;
+}
+.reward-position {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.reward-position > div,
+.reward-position-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.reward-position span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.reward-position-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
 .claim-balances {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

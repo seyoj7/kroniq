@@ -4,6 +4,7 @@ import { contractConfig } from "./config.ts";
 import { decodeClaim } from "./data.ts";
 import { addressPage, addressOutputs, type ChainOutput } from "./provider.ts";
 import { ApiError } from "./errors.ts";
+import { stakedClaimsPage } from "./staked-claims.ts";
 
 export function verifiedClaim(
   utxo: ChainOutput,
@@ -42,13 +43,16 @@ export function verifiedClaim(
 
 export async function claimsPage(page: number, owner?: string, market = false) {
   const { address } = contractConfig();
-  const utxos = await addressPage(address, page);
+  const [utxos, staked] = await Promise.all([
+    addressPage(address, page),
+    stakedClaimsPage(page),
+  ]);
   const now = Date.now();
-  const claims = utxos
+  const claims = [...utxos
     .map((u) => verifiedClaim(u, address, now))
+    .filter((c): c is Claim => c !== null), ...staked.claims]
     .filter(
       (c): c is Claim =>
-        c !== null &&
         (!owner || c.owner === owner) &&
         (!market || c.status === "listed"),
     );
@@ -56,7 +60,7 @@ export async function claimsPage(page: number, owner?: string, market = false) {
   return {
     claims,
     page,
-    nextPage: utxos.length === 100 ? page + 1 : null,
+    nextPage: utxos.length === 100 || staked.rawCount === 100 ? page + 1 : null,
     asOf: now,
   };
 }

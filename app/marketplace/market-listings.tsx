@@ -225,6 +225,11 @@ export function MarketListings() {
                   <small title={claimId(claim)}>
                     {claim.txHash.slice(0, 10)}…#{claim.outputIndex}
                   </small>
+                  <small>
+                    {claim.staking
+                      ? `Staked · ${formatAda(claim.staking.accruedRewards)} ADA collected rewards follow this claim`
+                      : "Principal only · no staking rewards"}
+                  </small>
                 </div>
                 <div>
                   <strong>{formatAda(claim.listingPrice!)} ADA</strong>

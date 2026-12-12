@@ -8,6 +8,7 @@ import { ApiError, errorResponse, requireValue } from "./errors.ts";
 import { assertPreprod, chain } from "./provider.ts";
 import { buildReceipt, verifyReceipt } from "./receipts.ts";
 import { buildTransaction } from "./transactions.ts";
+import { rewardsPage } from "./rewards.ts";
 
 function json(data: unknown) {
   return Response.json(data, { headers: { "Cache-Control": "no-store" } });
@@ -78,6 +79,7 @@ export async function handle(request: Request, segments: string[] = []) {
         "claims",
         "marketplace",
         "activity",
+        "rewards",
         "transactions/status",
       ].includes(path) && request.method === "GET";
     const post =
@@ -146,6 +148,10 @@ export async function handle(request: Request, segments: string[] = []) {
     }
     if (path === "claims" || path === "marketplace")
       return json(await claimsPage(page, owner, path === "marketplace"));
+    if (path === "rewards") {
+      requireValue(owner, "Supply an owner payment key hash.");
+      return json(await rewardsPage(owner));
+    }
     if (path === "activity") {
       let transactions: {
         tx_hash: string;

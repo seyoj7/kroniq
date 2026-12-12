@@ -8,7 +8,7 @@ export default function Home() {
         <div className="hero-copy">
           <div className="eyebrow">THE ADA CLAIM MARKET ON CARDANO</div>
           <h1 id="hero-title">
-            Sell the claim.
+            Sell the stake.
             <br />
             <span>Keep the maturity.</span>
           </h1>
@@ -88,8 +88,36 @@ export default function Home() {
         <span>Built on Cardano Preprod</span>
         <span>Full or partial transfers</span>
         <span>Fixed-price listings</span>
-        <span>No new tokens or yield</span>
+        <span>Test ADA staking rewards</span>
       </div>
+      <section
+        className="staking-preview"
+        aria-labelledby="staking-preview-title"
+      >
+        <div>
+          <div className="staking-preview-label">
+            <span className="eyebrow">STAKING REWARDS</span>
+            <span className="staking-preview-badge">Preprod testnet</span>
+          </div>
+          <h2 id="staking-preview-title">The claim carries the reward.</h2>
+          <p>
+            New locks delegate test ADA on Cardano Preprod. At maturity, each
+            claim holder is entitled to a share of that lock&apos;s actual
+            staking rewards, including rewards earned before they bought the
+            claim.
+          </p>
+        </div>
+        <div className="staking-preview-example">
+          <span>REWARD SPLIT</span>
+          <strong>60% of the claim → 60% of its rewards</strong>
+          <strong>40% of the claim → 40% of its rewards</strong>
+          <small>
+            Final rewards may arrive after maturity because Cardano distributes
+            them in later epochs. Older principal-only locks do not earn staking
+            rewards.
+          </small>
+        </div>
+      </section>
       <section className="process" aria-labelledby="process-title">
         <div className="process-intro">
           <div className="eyebrow">FROM DEPOSIT TO REDEMPTION</div>
@@ -145,8 +173,9 @@ export default function Home() {
         </Link>
       </section>
       <p className="testnet-note">
-        Preprod testnet / Test ADA only. No protocol-generated yield. Network
-        fees are paid separately from locked principal.
+        Preprod testnet / Test ADA only. Rewards depend on pool performance and
+        are not guaranteed. Network fees are paid separately from locked
+        principal.
       </p>
     </div>
   );

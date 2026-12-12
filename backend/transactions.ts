@@ -15,6 +15,11 @@ import { currentClaim } from "./claims.ts";
 import { actionData, claimData, paymentData, walletAddress } from "./data.ts";
 import { ApiError, requireValue } from "./errors.ts";
 import {
+  buildRewardTransaction,
+  buildStakedLock,
+  buildStakedTransition,
+} from "./staking-transactions.ts";
+import {
   addressOutputs,
   meshProvider,
   meshUtxo,
@@ -187,7 +192,8 @@ export function selectWalletInputs(
       found.reference_script_hash ||
       found.inline_datum ||
       found.data_hash
-    ) return [];
+    )
+      return [];
     return [meshUtxo(found)];
   });
   if (!usable.length) {
@@ -201,9 +207,21 @@ export function selectWalletInputs(
 }
 
 export async function buildTransaction(request: BuildRequest) {
-  const current = request.claim ? await currentClaim(request.claim) : undefined;
   const available = await addressOutputs(request.changeAddress);
   const payerInputs = selectWalletInputs(request, available);
+  if (request.action === "stake") return buildStakedLock(request, payerInputs);
+  if (request.action === "collect" || request.action === "claim-rewards")
+    return buildRewardTransaction(request, payerInputs);
+  let current: Awaited<ReturnType<typeof currentClaim>> | undefined;
+  if (request.claim) {
+    try {
+      current = await currentClaim(request.claim);
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "CLAIM_UNAVAILABLE")
+        return buildStakedTransition(request, payerInputs);
+      throw error;
+    }
+  }
   const provider = meshProvider();
   try {
     const params = await provider.fetchProtocolParameters();

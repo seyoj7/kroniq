@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { BrowserWallet } from "@meshsdk/core";
-import type { Claim } from "../../types/api";
+import type { Claim, RewardPositionSummary } from "../../types/api";
 import { useWallet } from "../components/shell";
 import { postTransaction, walletFunding } from "../lib/lock";
 import {
@@ -30,6 +30,9 @@ function ClaimsWorkspace({
   open: () => void;
 }) {
   const [claims, setClaims] = useState<Claim[]>([]);
+  const [rewards, setRewards] = useState<RewardPositionSummary[]>([]);
+  const [rewardError, setRewardError] = useState("");
+  const [rewardPhase, setRewardPhase] = useState("");
   const [page, setPage] = useState(1);
   const [nextPage, setNextPage] = useState<number | null>(null);
   const [revision, setRevision] = useState(0);
@@ -47,7 +50,7 @@ function ClaimsWorkspace({
   const [transaction, setTransaction] = useState<{
     hash: string;
     confirmed: boolean;
-    action: "list" | "cancel" | "redeem";
+    action: "list" | "cancel" | "redeem" | "collect" | "claim-rewards";
     claim: string;
   } | null>(null);
   const [redeemPhase, setRedeemPhase] = useState("");
@@ -105,6 +108,51 @@ function ClaimsWorkspace({
         );
         setNextPage(result.nextPage);
         setLoaded(true);
+        try {
+          const responses = await Promise.all(
+            [...owners]
+              .filter(Boolean)
+              .map((owner) =>
+                fetch(`/api/rewards?owner=${owner}`, {
+                  signal: controller.signal,
+                  cache: "no-store",
+                }),
+              ),
+          );
+          const results = await Promise.all(
+            responses.map((response) => response.json()),
+          );
+          const failed = responses.findIndex((response) => !response.ok);
+          if (failed >= 0)
+            throw new Error(
+              results[failed].error?.message || "Could not load rewards.",
+            );
+          if (!controller.signal.aborted) {
+            const positions = results.flatMap(
+              (entry) => entry.positions as RewardPositionSummary[],
+            );
+            setRewards(
+              positions.filter(
+                (position, index) =>
+                  positions.findIndex(
+                    (other) =>
+                      other.registry.txHash === position.registry.txHash &&
+                      other.registry.outputIndex ===
+                        position.registry.outputIndex &&
+                      other.positionIndex === position.positionIndex,
+                  ) === index,
+              ),
+            );
+            setRewardError("");
+          }
+        } catch (failure) {
+          if (!controller.signal.aborted)
+            setRewardError(
+              failure instanceof Error
+                ? failure.message
+                : "Could not load rewards.",
+            );
+        }
       } catch (failure) {
         if (!controller.signal.aborted)
           setLoadError(
@@ -122,6 +170,7 @@ function ClaimsWorkspace({
 
   function refresh() {
     setClaims([]);
+    setRewards([]);
     setLoaded(false);
     setNextPage(null);
     setSelected("");
@@ -148,7 +197,9 @@ function ClaimsWorkspace({
             setCancelPhase(
               "Listing cancelled on Preprod. The claim remains locked until maturity.",
             );
-          else setRedeemPhase("Redemption confirmed on Preprod.");
+          else if (transaction!.action === "redeem")
+            setRedeemPhase("Redemption confirmed on Preprod.");
+          else setRewardPhase("Reward transaction confirmed on Preprod.");
           refresh();
           return;
         }
@@ -383,6 +434,75 @@ function ClaimsWorkspace({
     }
   }
 
+  async function rewardAction(
+    action: "collect" | "claim-rewards",
+    position: RewardPositionSummary,
+  ) {
+    if (!wallet) {
+      open();
+      return;
+    }
+    if (sending.current || pending) return;
+    sending.current = true;
+    setBusy(true);
+    setRewardError("");
+    setRewardPhase(
+      action === "collect"
+        ? "Preparing staking withdrawal…"
+        : "Preparing reward payout…",
+    );
+    setTransaction(null);
+    try {
+      const funding = await walletFunding(wallet);
+      const built = await postTransaction<{
+        unsignedTx: string;
+        txHash: string;
+        receipt: string;
+      }>("build", {
+        action,
+        ...funding,
+        registry: position.registry,
+        ...(action === "claim-rewards"
+          ? { positionIndex: position.positionIndex }
+          : {}),
+      });
+      setRewardPhase("Approve the transaction in your wallet.");
+      const witnesses = await wallet.signTx(built.unsignedTx, true, false);
+      const { addWitnesses, resolveTxHash } = await import("@meshsdk/core");
+      const signedTx = await addWitnesses(built.unsignedTx, witnesses);
+      if (resolveTxHash(signedTx) !== built.txHash)
+        throw new Error(
+          "The signed transaction differs from the prepared reward transaction.",
+        );
+      setRewardPhase("Submitting reward transaction…");
+      const submitted = await postTransaction<{ txHash: string }>("submit", {
+        signedTx,
+        receipt: built.receipt,
+      });
+      if (submitted.txHash !== built.txHash)
+        throw new Error(
+          "Unexpected transaction hash. Check your wallet activity.",
+        );
+      setTransaction({
+        hash: submitted.txHash,
+        confirmed: false,
+        action,
+        claim: `${position.registry.txHash}#${position.positionIndex}`,
+      });
+      setRewardPhase("Reward transaction submitted. Waiting for confirmation…");
+    } catch (failure) {
+      setRewardPhase("");
+      setRewardError(
+        failure instanceof Error
+          ? failure.message
+          : "The reward transaction failed.",
+      );
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="claims-page">
       <div className="page-heading">
@@ -398,6 +518,12 @@ function ClaimsWorkspace({
           {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
+      <p className="claim-staking-notice">
+        Staked claims earn actual Preprod pool rewards when the pool produces
+        them. Rewards follow the claim through sales and can arrive after
+        maturity. Older principal-only claims remain redeemable without staking
+        rewards.
+      </p>
       <div className="claim-balances">
         {[
           [
@@ -503,7 +629,10 @@ function ClaimsWorkspace({
                     <div className="claim-cell">
                       <strong>Claim #{claim.outputIndex + 1}</strong>
                       <span title={claimKey}>
-                        Position #{claim.outputIndex + 1}
+                        {claim.staking
+                          ? "Staked position"
+                          : "Principal-only position"}{" "}
+                        #{claim.outputIndex + 1}
                       </span>
                     </div>
                     <div className="claim-cell">
@@ -516,6 +645,12 @@ function ClaimsWorkspace({
                           : "0"}{" "}
                         reserved
                       </span>
+                      {claim.staking && (
+                        <span>
+                          {formatAda(claim.staking.accruedRewards)} ADA
+                          collected rewards
+                        </span>
+                      )}
                     </div>
                     <div className="claim-cell">
                       <strong>
@@ -724,7 +859,8 @@ function ClaimsWorkspace({
                   If bought, you receive {formatAda(preview.price)} ADA and the
                   buyer can redeem {formatAda(preview.amount)} ADA at maturity.
                   The buyer saves {formatAda(preview.buyerSavings)} ADA. Listing
-                  itself does not pay you.
+                  itself does not pay you. For a staked claim, the buyer also
+                  receives its share of rewards already earned and earned later.
                 </p>
               </div>
             )}
@@ -780,6 +916,72 @@ function ClaimsWorkspace({
           </form>
         </aside>
       </div>
+      {wallet && (rewards.length > 0 || rewardError || rewardPhase) && (
+        <section
+          className="reward-positions"
+          aria-labelledby="reward-positions-title"
+        >
+          <div className="panel-heading">
+            <div>
+              <h2 id="reward-positions-title">Staking rewards</h2>
+              <p>
+                Actual test ADA credited by the delegated pool. Epochs last
+                about five days; the first rewards usually take 15–20 days, and
+                final rewards may arrive after maturity.
+              </p>
+            </div>
+          </div>
+          {rewardError && (
+            <p className="claim-action-message error" role="alert">
+              {rewardError}
+            </p>
+          )}
+          {rewardPhase && (
+            <p className="claim-action-message" role="status">
+              {rewardPhase}
+            </p>
+          )}
+          <div className="reward-position-list">
+            {rewards.map((position) => (
+              <div
+                className="reward-position"
+                key={`${position.lock.txHash}#${position.positionIndex}`}
+              >
+                <div>
+                  <strong>{formatAda(position.principal)} ADA share</strong>
+                  <span>
+                    {position.redeemed
+                      ? "Principal redeemed"
+                      : "Principal still locked"}
+                  </span>
+                </div>
+                <div>
+                  <strong>{formatAda(position.earned)} ADA earned</strong>
+                  <span>{formatAda(position.paid)} ADA paid</span>
+                </div>
+                <div className="reward-position-actions">
+                  <button
+                    className="button"
+                    disabled={busy || pending}
+                    onClick={() => void rewardAction("collect", position)}
+                  >
+                    Collect epoch rewards
+                  </button>
+                  <button
+                    className="button primary"
+                    disabled={
+                      busy || pending || BigInt(position.claimable) === 0n
+                    }
+                    onClick={() => void rewardAction("claim-rewards", position)}
+                  >
+                    Claim {formatAda(position.claimable)} ADA
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

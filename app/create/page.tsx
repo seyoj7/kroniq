@@ -86,7 +86,7 @@ export default function Create() {
         txHash: string;
         receipt: string;
       }>("build", {
-        action: "lock",
+        action: "stake",
         ...funding,
         principal: adaToLovelace(amount),
         maturity,
@@ -154,7 +154,8 @@ export default function Create() {
           </div>
           <p className="field-note">
             Your principal must cover the network’s minimum ADA requirement.
-            Fees are paid separately.
+            Fees and a separate stake-registration deposit are paid separately.
+            Kroniq does not currently reclaim that deposit.
           </p>
           <label htmlFor="maturity">Maturity date</label>
           <input
@@ -189,7 +190,10 @@ export default function Create() {
           </p>
           <div className="form-notice">
             You retain ownership of the claim. There is no early withdrawal, and
-            trading does not change maturity.
+            trading does not change maturity. Actual Preprod staking rewards
+            follow the claim and are paid after they reach the registry. Cardano
+            rewards are paid by epoch, roughly every five days, with an initial
+            delay of about 15–20 days. Rewards are not guaranteed.
           </div>
           {error && (
             <p role="alert" className="error">
@@ -229,12 +233,12 @@ export default function Create() {
               <dd>Your wallet</dd>
             </div>
             <div>
-              <dt>Protocol yield</dt>
-              <dd>None</dd>
+              <dt>Staking rewards</dt>
+              <dd>Actual epoch rewards, when earned</dd>
             </div>
             <div>
-              <dt>Claim tokens</dt>
-              <dd>None minted</dd>
+              <dt>Tradable claim tokens</dt>
+              <dd>None</dd>
             </div>
           </dl>
           <p className="summary-note">
@@ -271,7 +275,9 @@ export default function Create() {
             <>
               <div className="form-notice">
                 The server checks the live network minimum and fees. Your wallet
-                shows the transaction before you approve it.
+                shows the transaction before you approve it. This transaction
+                registers and delegates a script stake address. Rewards depend
+                on pool performance and may arrive after maturity.
               </div>
               <button
                 className="button primary"
