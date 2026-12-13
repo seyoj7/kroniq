@@ -2,13 +2,13 @@
 
 **Lock test ADA until a chosen date, then keep or sell the right to redeem it.**
 
-Kroniq is a claim marketplace on **Cardano Preprod**. A user locks ADA in a Plutus contract and receives an on-chain claim recorded by a script output. Before maturity, the owner can list all or part of that claim at a fixed price. A buyer pays the seller, takes ownership of the claim, and can redeem its principal when the original lock matures. Each stake delegates to a Preprod pool, so the current claim holders can receive their share of the lock's actual staking rewards.
+Kroniq is a staking liquidity protocol on Cardano that lets users trade time-locked staking positions without issuing liquid staking tokens. A user locks ADA in a Plutus contract and receives an on-chain claim recorded by a script output. Before maturity, the owner can list all or part of that claim at a fixed price. A buyer pays the seller, takes ownership of the claim, and can redeem its principal when the original lock matures. Each stake delegates to a Preprod pool, so the current claim holders can receive their share of the lock's actual staking rewards.
 
 ## Why Kroniq
 
-A fixed maturity need not force an owner to wait for their ADA. Kroniq lets the owner offer the redemption right to someone willing to hold it. A partial listing creates a listed claim and a retained claim; both keep the original maturity.
+Fixed-term staking keeps test ADA locked until maturity. Kroniq's marketplace lets a holder list all or part of the claim before then: a sale gives the seller early liquidity, while the buyer gets a discounted right to redeem the listed principal plus its share of actual staking rewards, including rewards accrued before purchase. The original maturity stays the same.
 
-Claims are **tokenless**: ownership, principal, maturity, and any listing price live in on-chain datums. The contract checks each move, including signatures, payouts, and conservation of locked principal.
+Kroniq issues **no liquid staking tokens (LSTs)** to users. Claim ownership and terms live in on-chain datums; a one-shot beacon token stays in each lock's internal reward registry. Early liquidity depends on buyers accepting a listing, and Kroniq currently runs on **Cardano Preprod with test ADA only**.
 
 ## How it works
 
@@ -20,26 +20,26 @@ Claims are **tokenless**: ownership, principal, maturity, and any listing price 
 
 ## What the contracts enforce
 
-| Rule | Effect |
-| --- | --- |
-| Ownership | Listing, cancellation, and redemption require the claim owner's signature; purchase requires the buyer's signature. |
-| Original maturity | Listings and purchases must complete before maturity. Principal redemption must happen at or after it. Trading does not reset the date. |
-| Principal | Claim outputs retain their exact ADA principal. A partial listing splits it between two claims without creating or losing principal. |
-| Fixed price | A listing price must be positive and lower than the principal being sold. A purchase must pay the seller. |
-| Claim identity | Continuation outputs point to the consumed claim, so each transition is tied to its source. |
+| Rule              | Effect                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ownership         | Listing, cancellation, and redemption require the claim owner's signature; purchase requires the buyer's signature.                                      |
+| Original maturity | Listings and purchases must complete before maturity. Principal redemption must happen at or after it. Trading does not reset the date.                  |
+| Principal         | Claim outputs retain their exact ADA principal. A partial listing splits it between two claims without creating or losing principal.                     |
+| Fixed price       | A listing price must be positive and lower than the principal being sold. A purchase must pay the seller.                                                |
+| Claim identity    | Continuation outputs point to the consumed claim, so each transition is tied to its source.                                                              |
 | Reward accounting | New staked locks have a unique on-chain registry and stake credential. The registry tracks claim positions, collected rewards, redemptions, and payouts. |
 
 The app checks the live network minimum for each claim output. Fees, collateral, registry ADA, and the stake-registration deposit require additional test ADA from the wallet.
 
 ## Inside the app
 
-| Page | What you can do |
-| --- | --- |
-| **Overview** | See the claim model and the path from locking to redemption. |
-| **Stake** | Choose a principal and maturity, preview the transaction, then create a delegated claim. |
-| **Marketplace** | Browse listed claims and buy one with a connected wallet. |
-| **My claims** | View owned claims, list all or part of one, cancel a listing, redeem matured principal, and manage staking rewards. |
-| **Activity** | See confirmed Kroniq transactions involving addresses in the connected wallet. |
+| Page            | What you can do                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Overview**    | See the claim model and the path from locking to redemption.                                                        |
+| **Stake**       | Choose a principal and maturity, preview the transaction, then create a delegated claim.                            |
+| **Marketplace** | Browse listed claims and buy one with a connected wallet.                                                           |
+| **My claims**   | View owned claims, list all or part of one, cancel a listing, redeem matured principal, and manage staking rewards. |
+| **Activity**    | See confirmed Kroniq transactions involving addresses in the connected wallet.                                      |
 
 The wallet signs transactions locally. The server builds an unsigned transaction from current Preprod UTxOs, returns a short-lived receipt tied to its transaction hash, and submits the signed transaction after verifying that receipt. The UI then checks for confirmation.
 
@@ -78,14 +78,14 @@ Amounts use decimal lovelace strings, maturities use POSIX milliseconds, and cla
 
 ## Built with
 
-| Layer | Technology |
-| --- | --- |
-| Application | Next.js 16, React 19, TypeScript |
-| Wallet and transactions | CIP-30 wallets, Mesh SDK |
-| Contracts | Aiken, Plutus V3 |
-| Chain data | Demeter Blockfrost API |
-| Network | Cardano Preprod, network magic 1 |
-| Asset | Test ADA, with amounts stored in lovelace |
+| Layer                   | Technology                                |
+| ----------------------- | ----------------------------------------- |
+| Application             | Next.js 16, React 19, TypeScript          |
+| Wallet and transactions | CIP-30 wallets, Mesh SDK                  |
+| Contracts               | Aiken, Plutus V3                          |
+| Chain data              | Demeter Blockfrost API                    |
+| Network                 | Cardano Preprod, network magic 1          |
+| Asset                   | Test ADA, with amounts stored in lovelace |
 
 ## Run locally
 
