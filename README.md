@@ -1,7 +1,5 @@
 # Kroniq
 
-**Lock test ADA until a chosen date, then keep or sell the right to redeem it.**
-
 Kroniq is a staking liquidity protocol on Cardano that lets users trade time-locked staking positions without issuing liquid staking tokens. A user locks ADA in a Plutus contract and receives an on-chain claim recorded by a script output. Before maturity, the owner can list all or part of that claim at a fixed price. A buyer pays the seller, takes ownership of the claim, and can redeem its principal when the original lock matures. Each stake delegates to a Preprod pool, so the current claim holders can receive their share of the lock's actual staking rewards.
 
 ## Why Kroniq
