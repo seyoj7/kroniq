@@ -31,6 +31,7 @@ function ClaimsWorkspace({
 }) {
   const [claims, setClaims] = useState<Claim[]>([]);
   const [rewards, setRewards] = useState<RewardPositionSummary[]>([]);
+  const [showZeroRewards, setShowZeroRewards] = useState(false);
   const [rewardError, setRewardError] = useState("");
   const [rewardPhase, setRewardPhase] = useState("");
   const [page, setPage] = useState(1);
@@ -60,6 +61,14 @@ function ClaimsWorkspace({
   const [cancelError, setCancelError] = useState("");
   const [now, setNow] = useState(Date.now());
   const pending = Boolean(transaction && !transaction.confirmed);
+  const zeroRewardPositions = rewards.filter(
+    (position) => position.redeemed && BigInt(position.claimable) === 0n,
+  );
+  const visibleRewardPositions = showZeroRewards
+    ? rewards
+    : rewards.filter(
+        (position) => !position.redeemed || BigInt(position.claimable) > 0n,
+      );
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -977,7 +986,9 @@ function ClaimsWorkspace({
               <p>
                 Actual test ADA credited by the delegated pool. Epochs last
                 about five days; the first rewards usually take 15–20 days, and
-                final rewards may arrive after maturity.
+                final rewards may arrive after maturity. Redeeming your
+                principal does not remove reward tracking; positions stay here
+                until any final rewards are collected and claimed.
               </p>
             </div>
           </div>
@@ -991,8 +1002,21 @@ function ClaimsWorkspace({
               {rewardPhase}
             </p>
           )}
+          {zeroRewardPositions.length > 0 && (
+            <button
+              type="button"
+              className="button reward-zero-toggle"
+              aria-expanded={showZeroRewards}
+              onClick={() => setShowZeroRewards((shown) => !shown)}
+            >
+              {showZeroRewards ? "Hide" : "Show"} {zeroRewardPositions.length}{" "}
+              redeemed{" "}
+              {zeroRewardPositions.length === 1 ? "position" : "positions"} with
+              0 claimable ADA
+            </button>
+          )}
           <div className="reward-position-list">
-            {rewards.map((position) => (
+            {visibleRewardPositions.map((position) => (
               <div
                 className="reward-position"
                 key={`${position.lock.txHash}#${position.positionIndex}`}
@@ -1001,7 +1025,9 @@ function ClaimsWorkspace({
                   <strong>{formatAda(position.principal)} ADA share</strong>
                   <span>
                     {position.redeemed
-                      ? "Principal redeemed"
+                      ? BigInt(position.claimable) > 0n
+                        ? "Principal redeemed · rewards ready to claim"
+                        : "Principal redeemed · waiting for claimable rewards"
                       : "Principal still locked"}
                   </span>
                 </div>

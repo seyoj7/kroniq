@@ -30,6 +30,9 @@
   display: grid;
   gap: 12px;
 }
+.reward-zero-toggle {
+  margin: 0 24px 18px;
+}
 .reward-position {
   display: flex;
   align-items: center;
