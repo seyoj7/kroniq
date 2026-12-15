@@ -220,7 +220,7 @@ export function MarketListings() {
             const discountTenths = ((principal - price) * 1000n) / principal;
             return (
               <div className="listing-row" key={claimId(claim)}>
-                <div>
+                <div data-label="Principal">
                   <strong>{formatAda(claim.principal)} ADA</strong>
                   <small title={claimId(claim)}>
                     {claim.txHash.slice(0, 10)}…#{claim.outputIndex}
@@ -229,11 +229,11 @@ export function MarketListings() {
                     <small>Principal only · no staking rewards</small>
                   )}
                 </div>
-                <div>
+                <div data-label="Asking price">
                   <strong>{formatAda(claim.listingPrice!)} ADA</strong>
                   <small>Paid to seller if bought</small>
                 </div>
-                <div>
+                <div data-label="Discount">
                   <strong className="listing-discount">
                     {(Number(discountTenths) / 10).toFixed(1)}%
                   </strong>
@@ -242,7 +242,7 @@ export function MarketListings() {
                     value
                   </small>
                 </div>
-                <div>
+                <div data-label="Maturity">
                   <strong>
                     {new Date(claim.maturity).toLocaleString(undefined, {
                       month: "short",

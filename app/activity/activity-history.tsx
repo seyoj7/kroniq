@@ -182,23 +182,23 @@ function WalletHistory({
         <div className="activity-body" ref={activityBody}>
           {visibleTransactions.map((transaction) => (
             <div className="activity-row" key={transaction.tx_hash}>
-              <div>
+              <div data-label="Transaction">
                 <strong title={transaction.tx_hash}>
                   {transaction.tx_hash.slice(0, 16)}…
                 </strong>
                 <small title={transaction.tx_hash}>{transaction.tx_hash}</small>
               </div>
-              <div>
+              <div data-label="Confirmed (local time)">
                 <strong>
                   {new Date(transaction.block_time * 1000).toLocaleString()}
                 </strong>
                 <small>Confirmed on-chain</small>
               </div>
-              <div>
+              <div data-label="Block">
                 <strong>#{transaction.block_height.toLocaleString()}</strong>
                 <small>Transaction {transaction.tx_index + 1} in block</small>
               </div>
-              <div>
+              <div data-label="Wallet address">
                 <strong title={transaction.addresses.join("\n")}>
                   {transaction.addresses[0]?.slice(0, 16)}…{transaction.addresses[0]?.slice(-4)}
                 </strong>

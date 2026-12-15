@@ -128,17 +128,56 @@
   color: var(--secondary);
   font-size: 11px;
 }
+@media (max-width: 850px) {
+  .content:has(.marketplace-page) {
+    height: auto;
+    min-height: calc(100dvh - 138px);
+  }
+}
 @media (max-width: 650px) {
+  .marketplace-page .page-heading {
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
   .live-listings .panel-heading {
     padding: 18px;
   }
-  .live-listings .market-columns,
-  .listing-row {
-    padding-inline: 16px;
+  .purchase-message {
+    margin: 0 18px 14px;
   }
-}
-@media (max-width: 850px) {
-  .content:has(.marketplace-page) {
-    height: calc(100dvh - 138px);
+  .listings-scroll {
+    overflow-x: visible;
+  }
+  .live-listings .market-columns {
+    display: none;
+  }
+  .listings-body:has(.empty-state) {
+    border-top: 1px solid var(--border);
+  }
+  .listing-row {
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+    padding: 16px 18px;
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+  }
+  .listing-row > div[data-label]::before {
+    content: attr(data-label);
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .listing-action {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+  .listing-action .button {
+    max-width: none;
+  }
+  .live-listings .panel-footer {
+    padding: 14px 18px;
+    gap: 10px 16px;
   }
 }

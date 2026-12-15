@@ -477,18 +477,73 @@
     font-size: 20px;
   }
 }
+@media (max-width: 650px) {
+  .claims-page .page-heading {
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .owned-claims {
+    min-height: 0;
+  }
+  .owned-claims .panel-heading {
+    padding: 18px;
+  }
+  .owned-claims .filter-tabs {
+    margin-left: 0;
+  }
+  .claim-action-message {
+    margin: 0 18px 12px;
+  }
+  .claim-load-error {
+    margin: 0 18px 16px;
+  }
+  .claim-table-scroll {
+    overflow-x: visible;
+  }
+  .claim-table-header {
+    display: none;
+  }
+  .claim-table-body:has(.empty-state) {
+    border-top: 1px solid var(--border);
+  }
+  .claim-row {
+    min-width: 0;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+    align-items: start;
+    padding: 16px 18px;
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+  }
+  .claim-cell[data-label]::before {
+    content: attr(data-label);
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .claim-status-cell {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    padding-top: 4px;
+  }
+  .owned-claims .panel-footer {
+    padding: 14px 18px;
+    gap: 10px 16px;
+  }
+  .reward-position-list {
+    padding: 0 18px 18px;
+  }
+  .reward-zero-toggle {
+    margin: 0 18px 16px;
+  }
+}
 @media (max-width: 480px) {
   .claim-balances {
     grid-template-columns: 1fr;
   }
   .claim-balances h2 {
     margin-top: 10px;
-  }
-  .owned-claims .panel-heading {
-    padding: 16px;
-  }
-  .claim-table-header,
-  .claim-row {
-    padding-inline: 16px;
   }
 }

@@ -628,7 +628,7 @@ function ClaimsWorkspace({
                 const claimKey = claimId(claim);
                 return (
                   <div className="claim-row" key={claimKey}>
-                    <div className="claim-cell">
+                    <div className="claim-cell" data-label="Claim">
                       <strong>Claim #{claim.outputIndex + 1}</strong>
                       <span title={claimKey}>
                         {claim.staking
@@ -637,7 +637,7 @@ function ClaimsWorkspace({
                         #{claim.outputIndex + 1}
                       </span>
                     </div>
-                    <div className="claim-cell">
+                    <div className="claim-cell" data-label="Principal">
                       <strong>
                         {formatAda(claim.principal)} <small>ADA</small>
                       </strong>
@@ -648,7 +648,7 @@ function ClaimsWorkspace({
                         </span>
                       )}
                     </div>
-                    <div className="claim-cell">
+                    <div className="claim-cell" data-label="Maturity">
                       <strong>
                         {new Date(claim.maturity).toLocaleString(undefined, {
                           month: "short",

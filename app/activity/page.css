@@ -125,14 +125,55 @@
 .activity-error .button {
   margin-left: 10px;
 }
-@media (max-width: 650px) {
-  .activity-columns,
-  .activity-row {
-    padding-inline: 16px;
-  }
-}
 @media (max-width: 850px) {
   .content:has(.activity-page) {
-    height: calc(100dvh - 138px);
+    height: auto;
+    min-height: calc(100dvh - 138px);
+  }
+}
+@media (max-width: 650px) {
+  .activity-page .page-heading {
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .activity-history .panel-heading {
+    padding: 18px;
+  }
+  .activity-scroll {
+    overflow-x: visible;
+  }
+  .activity-columns {
+    display: none;
+  }
+  .activity-body:has(.empty-state) {
+    border-top: 1px solid var(--border);
+  }
+  .activity-row {
+    min-width: 0;
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+    align-items: start;
+    padding: 16px 18px;
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+  }
+  .activity-row > div[data-label]::before {
+    content: attr(data-label);
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .activity-history .panel-footer {
+    padding: 14px 18px;
+    gap: 10px 16px;
+  }
+  .activity-error {
+    padding: 18px;
+  }
+  .activity-error .button {
+    margin: 10px 0 0;
+    display: block;
   }
 }
